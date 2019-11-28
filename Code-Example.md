@@ -1,4 +1,15 @@
-### Code: 
+### GraphiQL
+
+```
+{
+  states {
+    id
+    uf
+  }
+}
+```
+
+### Canducci GraphQLQuery Code: 
 
 ```c#
 TypeQL typeQL = new TypeQL(
@@ -12,7 +23,7 @@ TypeQL typeQL = new TypeQL(
 );
 ```
 
-### Result:
+### Canducci GraphQLQuery Result:
 
 ```json
 {"query":"{data:states{id,uf}}"}
