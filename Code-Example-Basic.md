@@ -2,7 +2,7 @@
 
 ```
 {
-  states {
+  data:states {
     id
     uf
   }
