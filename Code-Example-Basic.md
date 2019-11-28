@@ -21,6 +21,7 @@ TypeQL typeQL = new TypeQL(
 	   )
 	)
 );
+var json = typeQL.ToStringJson();
 ```
 
 ### Canducci GraphQLQuery Result:
