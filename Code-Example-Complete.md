@@ -6,15 +6,19 @@ public abstract class Services
   private HttpClient Client { get; set; }
   public string Url { get; }
 
-  public Services(string url)
+  public Services(HttpClient client, string url)
   {
-	 Client = new HttpClient();
-	 Client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", "application/json; charset=utf-8");
+         Client = client
+	 Client.DefaultRequestHeaders.TryAddWithoutValidation("Content-Type", 
+             "application/json; charset=utf-8");
 	 Url = url;
   }
   public async Task<T> PostAsync<T>(TypeQL typeQL)
   {
-	 StringContent content = new StringContent(typeQL, Encoding.UTF8, "application/json");
+	 StringContent content = new StringContent(typeQL, 
+            Encoding.UTF8, 
+            "application/json"
+         );
 	 HttpResponseMessage message = await Client.PostAsync(Url, content);
 	 if (message.StatusCode == System.Net.HttpStatusCode.OK)
 	 {
@@ -32,8 +36,8 @@ public abstract class Services
 ```C#
 public class CarService : Services
 {
-  public CarService(string url)
-	 : base(url)
+  public CarService(HttpClient client, string url)
+	 : base(client, url)
   {
   }
 
