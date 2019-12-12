@@ -36,30 +36,59 @@ public abstract class Services
 ```C#
 public class CarService : Services
 {
-  public CarService(HttpClient client, string url)
-	 : base(client, url)
+  public CarService(HttpClient client)
+	 : base(client)
   {
   }
 
   private async Task<Car> CreateOrUpdateAsync(Car car, string name)
   {
 	 using TypeQL typeQL = new TypeQL(
-		new QueryType(name,
-		   "data",
-		   new Arguments(
-			  new Argument("car", car)
-		   ),
+		new QueryType(name, "data",
 		   new Fields(
 			  new Field("id"),
 			  new Field("title"),
 			  new Field("purchase"),
 			  new Field("value"),
-			  new Field("active")
+			  new Field("active"),
+			  new Field("time")
+		   ),
+		   new Arguments(
+			  new Argument("input", car)
 		   )
 		)
 	 );
-	 var result = await PostAsync<CarData>(typeQL);
-	 return result.Data;
+	 var result = await PostAsync<CarRoot>(typeQL);
+	 return result.Data.Data;
+	 #region createoraddwithvariables
+	 //try
+	 //{
+	 //   TypeQL typeQL = new TypeQL(
+	 //      new Variables("getCars",
+	 //         new Variable<object>("input", car, "car_input")
+	 //      ),
+	 //      new QueryType(name,
+	 //         new Fields(
+	 //            new Field("id"),
+	 //            new Field("title"),
+	 //            new Field("purchase"),
+	 //            new Field("value"),
+	 //            new Field("active"),
+	 //            new Field("time")
+	 //         ),
+	 //         new Arguments(
+	 //            new Argument(new Parameter("input"))
+	 //         )
+	 //      )
+	 //   );
+	 //   var result = await PostAsync<CarRoot>(typeQL);
+	 //   return result.Data.Data;
+	 //}
+	 //catch (System.Exception ex)
+	 //{
+	 //   throw ex;
+	 //}
+	 #endregion
   }
   public async Task<Car> AddAsync(Car car)
   {
@@ -74,57 +103,57 @@ public class CarService : Services
   public async Task<Car> FindAsync(int id)
   {
 	 using TypeQL typeQL = new TypeQL(
-		new QueryType("car_find",
-		   "data",
-		   new Arguments(
-			  new Argument("id", id)
-		   ),
+		new QueryType("car_find","data",
 		   new Fields(
 			  new Field("id"),
 			  new Field("title"),
 			  new Field("purchase"),
 			  new Field("value"),
-			  new Field("active")
+			  new Field("active"),
+			  new Field("time")
+		   ),
+		   new Arguments(
+			  new Argument("id", id)
 		   )
 		)
 	 );
-	 var result = await PostAsync<CarData>(typeQL);
-	 return result.Data;
+	 var result = await PostAsync<CarRoot>(typeQL);
+	 return result.Data.Data;
   }
   public async Task<IList<Car>> ToListAsync()
   {
 	 using TypeQL typeQL = new TypeQL(
 		new QueryType("cars",
-		   "data",
 		   new Fields(
 			  new Field("id"),
 			  new Field("title"),
 			  new Field("purchase"),
 			  new Field("value"),
-			  new Field("active")
+			  new Field("active"),
+			  new Field("time")
 		   )
 		)
 	 );
-	 var result = await PostAsync<CarDataArray>(typeQL);
-	 return result.Data;
+	 var result = await PostAsync<CarListRoot>(typeQL);
+	 return result.Data.Cars;
   }
-  public async Task<Car> RemoveAsync(int id)
+
+  public async Task<DeletedTypeData> RemoveAsync(int id)
   {
 	 using TypeQL typeQL = new TypeQL(
-		new QueryType("car_delete",
-		   "data",
-		   new Arguments(
-			  new Argument("id", id)
-		   ),
+		new QueryType("car_remove", "data",
 		   new Fields(
-			  new Field("operation"),
+			  new Field("count"),
 			  new Field("status"),
 			  new Field("description")
+		   ),
+		   new Arguments(
+			  new Argument("id", id)
 		   )
 		)
 	 );
-	 var result = await PostAsync<CarData>(typeQL);
-	 return result.Data;
+	 var result = await PostAsync<DeletedTypeData>(typeQL);
+	 return result;
   }
 }
 ```
@@ -132,6 +161,28 @@ public class CarService : Services
 ### Models
 
 ```C#
+public class ReturnType
+{
+  [JsonPropertyName("status")]
+  public bool Status { get; set; }
+
+  [JsonPropertyName("description")]
+  public string Description { get; set; }
+
+  [JsonPropertyName("count")]
+  public int Count { get; set; }
+}
+public class DeletedTypeData
+{
+  [JsonPropertyName("data")]
+  public DeletedType Data { get; set; }
+}
+public class DeletedType
+{
+  [JsonPropertyName("data")]
+  public ReturnType Deleted { get; set; }
+}
+
 public class CarDataArray
 {
   [JsonPropertyName("data")]
@@ -143,7 +194,6 @@ public class CarData
   [JsonPropertyName("data")]
   public Car Data { get; set; }
 }
-
 public class Car
 {
   [JsonPropertyName("id")]
