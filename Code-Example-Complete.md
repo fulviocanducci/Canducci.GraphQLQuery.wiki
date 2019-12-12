@@ -60,35 +60,6 @@ public class CarService : Services
 	 );
 	 var result = await PostAsync<CarRoot>(typeQL);
 	 return result.Data.Data;
-	 #region createoraddwithvariables
-	 //try
-	 //{
-	 //   TypeQL typeQL = new TypeQL(
-	 //      new Variables("getCars",
-	 //         new Variable<object>("input", car, "car_input")
-	 //      ),
-	 //      new QueryType(name,
-	 //         new Fields(
-	 //            new Field("id"),
-	 //            new Field("title"),
-	 //            new Field("purchase"),
-	 //            new Field("value"),
-	 //            new Field("active"),
-	 //            new Field("time")
-	 //         ),
-	 //         new Arguments(
-	 //            new Argument(new Parameter("input"))
-	 //         )
-	 //      )
-	 //   );
-	 //   var result = await PostAsync<CarRoot>(typeQL);
-	 //   return result.Data.Data;
-	 //}
-	 //catch (System.Exception ex)
-	 //{
-	 //   throw ex;
-	 //}
-	 #endregion
   }
   public async Task<Car> AddAsync(Car car)
   {
